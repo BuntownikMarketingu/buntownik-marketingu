@@ -186,6 +186,16 @@
     window.addEventListener('scroll', light, { passive: true }); window.addEventListener('resize', light); light();
   });
 
+
+  // Pas z cytatem z manifestu: animacja startuje, gdy pas wjedzie na ekran
+  const mq = document.querySelector('.mquote');
+  if (mq) {
+    if ('IntersectionObserver' in window) {
+      const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { mq.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.3 });
+      o.observe(mq);
+    } else mq.classList.add('is-in');
+  }
+
   // Podgląd zdjęć (lightbox)
   const lb = document.getElementById('lightbox');
   if (lb) {
