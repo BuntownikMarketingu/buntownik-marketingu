@@ -24,6 +24,49 @@
     }));
   }
 
+
+  // Nagłówek: hasło pisze się litera po literze, potem „ryzykowali” drży
+  // Tytuły (strona główna i podstrony): pisane litera po literze z czerwonym kursorem
+  document.querySelectorAll('#typed, .page-hero h1').forEach(typed => {
+    typed.classList.add('typed');
+    if (!typed.hasAttribute('aria-label')) typed.setAttribute('aria-label', typed.textContent.replace(/\s+/g, ' ').trim());
+    const chars = [];
+    const split = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'word'; w.setAttribute('aria-hidden', 'true');
+          [...t].forEach(ch => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; w.appendChild(s); chars.push(s); });
+          f.appendChild(w);
+        });
+        n.replaceWith(f);
+      } else if (n.nodeType === 1) split(n);
+    });
+    split(typed);
+    if (reduce || !chars.length) return;
+    let timer = 0, delay = 0;
+    typed._type = () => {
+      clearInterval(timer); clearTimeout(delay);
+      chars.forEach(c => c.classList.remove('on', 'cur'));
+      typed.classList.remove('is-done'); typed.classList.add('is-typing');
+      let i = 0;
+      delay = setTimeout(() => {
+        timer = setInterval(() => {
+          if (i) chars[i - 1].classList.remove('cur');
+          if (i >= chars.length) {
+            clearInterval(timer); const last = chars[i - 1]; last.classList.add('cur'); typed.classList.add('is-done');
+            delay = setTimeout(() => last.classList.remove('cur'), 1900);
+            return;
+          }
+          chars[i].classList.add('on', 'cur'); i++;
+        }, 36);
+      }, 350);
+    };
+    typed._type();
+  });
+
   // Paralaksa zdjęć w skośnej ramie (strona główna i „O mnie”):
   // warstwy przesuwają się w przeciwnych kierunkach, czerwona ramka odjeżdża na bok,
   // a całość lekko obraca się w 3D. Bez myszki obraz delikatnie „oddycha”.
@@ -90,14 +133,58 @@
     });
   });
 
-  // Opinie – przyciski przewijania
-  const track = document.getElementById('quotes');
-  document.querySelectorAll('[data-scroll]').forEach(btn => btn.addEventListener('click', () => {
-    if (!track) return;
-    const card = track.querySelector('li');
-    const step = card ? card.getBoundingClientRect().width + 16 : 400;
-    track.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: reduce ? 'auto' : 'smooth' });
-  }));
+  // Opinie: przycisk „Czytaj całość” tylko przy dłuższych tekstach; rozwija i zwija opinię
+  // Komputer: wszystkie karty mają wysokość najwyższej zwiniętej karty
+  const qgrid = document.querySelector('.quotes__grid');
+  const fitCards = () => {
+    if (!qgrid) return;
+    qgrid.style.setProperty('--qh', '0px');
+    let h = 0;
+    qgrid.querySelectorAll('.quote').forEach(q => { if (!q.matches(':hover, :focus-within, .is-open')) h = Math.max(h, q.offsetHeight); });
+    if (h) qgrid.style.setProperty('--qh', h + 'px');
+  };
+  window.addEventListener('load', fitCards); window.addEventListener('resize', fitCards);
+  if (document.fonts) document.fonts.ready.then(fitCards);
+
+  document.querySelectorAll('.quote').forEach(q => {
+    const body = q.querySelector('.quote__body'), btn = q.querySelector('.quote__more');
+    if (!body || !btn) return;
+    const check = () => q.classList.toggle('is-long', body.scrollHeight > body.clientHeight + 4 || q.classList.contains('is-open'));
+    check(); window.addEventListener('load', check); window.addEventListener('resize', check);
+    btn.addEventListener('click', () => {
+      const open = q.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Zwiń' : 'Czytaj całość';
+    });
+  });
+
+
+  // Manifest: tekst rozbity na słowa (z zachowaniem pogrubień), słowa rozjaśniają się przy przewijaniu
+  document.querySelectorAll('.words').forEach(block => {
+    const wrap = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          if (!n.nodeValue.trim()) return;
+          const frag = document.createDocumentFragment();
+          n.nodeValue.split(/(\s+)/).forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
+            else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.appendChild(s); }
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.matches('a, .btn, aside, .manifest__sign')) wrap(n);
+      });
+    };
+    block.querySelectorAll(':scope > p:not(.manifest__sign)').forEach(wrap);
+    const words = [...block.querySelectorAll('.w')];
+    if (reduce) { words.forEach(w => w.classList.add('on')); return; }
+    const light = () => {
+      // słowo robi się czarne, gdy dotrze do 85% wysokości okna – tekst czernieje na bieżąco z przewijaniem
+      const lim = window.innerHeight * 0.85;
+      words.forEach(w => w.classList.toggle('on', w.getBoundingClientRect().top < lim));
+    };
+    window.addEventListener('scroll', light, { passive: true }); window.addEventListener('resize', light); light();
+  });
 
   // Podgląd zdjęć (lightbox)
   const lb = document.getElementById('lightbox');

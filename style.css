@@ -99,12 +99,9 @@ h1, h2, h3 { margin: 0; line-height: 1.02; }
 }
 .nav.is-scrolled { border-bottom-color: var(--line); }
 .nav__in { height: 100%; display: flex; align-items: center; justify-content: space-between; }
-.logo {
-  text-decoration: none;
-  font-weight: 900; font-variation-settings: "wdth" 62;
-  text-transform: uppercase; line-height: .9; font-size: 21px;
-  display: flex; align-items: stretch; gap: 10px;
-}
+.logo { display: flex; align-items: center; text-decoration: none; }
+.logo img { display: block; height: 40px; width: auto; }
+@media (max-width: 520px) { .logo img { height: 34px; } }
 .logo__mark { width: .66em; height: auto; margin: .1em 0 .1em; background: var(--red); transform: translateY(-0.03em) skewX(-12deg); flex: none; }
 .nav__links { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
 .nav__links a {
@@ -467,52 +464,64 @@ h1, h2, h3 { margin: 0; line-height: 1.02; }
 /* =========================================================
    SEKCJA 6 – Opinie
    ========================================================= */
-.quotes__head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px; }
+.quotes__head { margin-bottom: 40px; }
 .quotes__head .h-section { margin: 0; }
-.quotes__nav { display: flex; gap: 10px; }
-.round {
-  width: 56px; height: 56px; border-radius: 50%;
-  border: 2px solid var(--paper); background: transparent; color: var(--paper);
-  display: grid; place-items: center; cursor: pointer;
-  transition: background .2s, color .2s, border-color .2s;
+.quotes__grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  list-style: none; margin: 0; padding: 0;
 }
-.round:hover { background: var(--red); border-color: var(--red); }
-.round svg { width: 20px; height: 20px; }
-.quotes__track {
-  display: grid; grid-auto-flow: column;
-  grid-auto-columns: min(440px, 84vw);
-  gap: 16px;
-  overflow-x: auto; scroll-snap-type: x mandatory;
-  --edge: max(var(--pad), calc((100vw - var(--wrap)) / 2 + var(--pad)));
-  padding: 0 var(--edge) 12px;
-  scroll-padding: 0 var(--edge);
-  scrollbar-width: none;
-  list-style: none; margin: 0;
-}
-.quotes__track::-webkit-scrollbar { display: none; }
-.quotes__track > li { display: flex; }
+.qcard { position: relative; }
 .quote {
-  flex: 1; margin: 0;
-  scroll-snap-align: start;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
-  padding: 36px; border-radius: 24px;
-  background: #1c1c1e;
+  margin: 0; display: flex; flex-direction: column; gap: 18px;
+  padding: 30px 30px 26px; border-radius: 20px;
+  background: #1c1c1e; color: var(--paper);
+  transition: box-shadow .3s, background .3s;
 }
-.quote blockquote { margin: 0; font-size: 21px; line-height: 1.5; }
+.quote blockquote { margin: 0; }
 .quote blockquote::before {
   content: "„"; display: block; color: var(--red);
-  font-size: 96px; line-height: .4; height: 40px; font-weight: 900; margin-bottom: 36px;
+  font-size: 88px; line-height: .4; height: 30px; font-weight: 900; margin-bottom: 40px;
 }
-.quote figcaption { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; }
-.quote figcaption strong { display: block; font-size: 17px; }
+/* Tekst opinii: zwinięty do 8 linijek, rozwija się po najechaniu myszką, fokusie lub kliknięciu „Czytaj całość” */
+.quote__body {
+  font-size: 17px; line-height: 1.6;
+  max-height: calc(1.6em * 8); overflow: hidden;
+  transition: max-height .45s cubic-bezier(.2,.8,.2,1);
+}
+.quote__body p { margin: 0 0 .8em; }
+.quote__body p:last-child { margin-bottom: 0; }
+.quote.is-long .quote__body {
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.quote__more {
+  display: none; align-self: flex-start;
+  background: none; border: 0; padding: 4px 0; cursor: pointer;
+  font: 700 15px/1.2 var(--font); color: var(--paper);
+  border-bottom: 2px solid var(--red);
+}
+.quote__more:hover { color: var(--red); }
+.quote.is-long .quote__more { display: inline-block; }
+.quote figcaption { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.35; margin-top: auto; padding-top: 6px; }
+.quote figcaption strong { display: block; font-size: 16px; }
 .quote figcaption span { color: #a1a1a6; }
 .avatar {
-  width: 54px; height: 54px; border-radius: 50%; flex: none;
-  background: #3a3a3c; color: #a1a1a6;
-  display: grid; place-items: center; font-weight: 800;
-  object-fit: cover;
+  width: 50px; height: 50px; border-radius: 50%; flex: none;
+  background: #3a3a3c; color: #e4e4e7;
+  display: grid; place-items: center; font-weight: 800; font-size: 15px;
 }
-@media (max-width: 620px) { .quotes__nav { display: none; } .quotes__head { display: block; } }
+.quote.is-open .quote__body { max-height: 80em; -webkit-mask-image: none; mask-image: none; }
+
+/* Komputer: karty mają równą wysokość, a rozwinięta karta wysuwa się nad sąsiednie, bez przesuwania strony */
+@media (hover: hover) and (min-width: 900px) {
+  .qcard { min-height: var(--qh, 29rem); }
+  .quote { position: absolute; top: 0; left: 0; right: 0; min-height: 100%; box-sizing: border-box; z-index: 1; }
+  .qcard:hover .quote, .quote:focus-within, .quote.is-open { z-index: 20; background: #252528; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); }
+  .qcard:hover .quote__body, .quote:focus-within .quote__body { max-height: 80em; -webkit-mask-image: none; mask-image: none; }
+  .qcard:hover .quote__more { visibility: hidden; }
+}
+@media (max-width: 1000px) { .quotes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .quotes__grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* =========================================================
    SEKCJA 8 – Książka
@@ -652,10 +661,20 @@ h1, h2, h3 { margin: 0; line-height: 1.02; }
 .story__img img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .timeline li {
-  display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+  display: grid; grid-template-columns: 64px 1fr; gap: 16px;
   padding: 28px 0; border-top: 1px solid var(--line);
 }
-.timeline .emo { font-size: 30px; line-height: 1.2; filter: grayscale(1); }
+.timeline .emo { display: block; width: 54px; height: 54px; margin-top: -8px; }
+/* Ikony doświadczenia: kontur jak w grafikach sekcji „Jestem buntownikiem” */
+.xico { width: 100%; height: 100%; overflow: visible; }
+.xico .k, .xico .r { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.xico .k { stroke: var(--ink); }
+.xico .r { stroke: var(--red); }
+.xico .rf { fill: var(--red); }
+.xico .ink { fill: var(--ink); }
+.xico .hole { fill: var(--fog); }
+.xico * { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.timeline li:hover .xico .r, .timeline li:hover .xico .rf { transform: scale(1.18) rotate(-6deg); }
 @media (max-width: 860px) { .story { grid-template-columns: 1fr; } .story__img { position: static; } }
 
 /* Manifest */
@@ -679,3 +698,198 @@ h1, h2, h3 { margin: 0; line-height: 1.02; }
 
 @media (max-width: 860px) { .br-d { display: none; } }
 
+
+/* =========================================================
+   WERSJA 13 – dodatki
+   ========================================================= */
+/* „Jestem buntownikiem”: cztery bloki, po dwa w rzędzie */
+.beliefs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.beliefs .belief {
+  display: flex; flex-direction: column; gap: 0;
+  padding: clamp(26px, 3vw, 40px); border: 0; border-radius: 20px; background: var(--paper);
+}
+.beliefs .belief__art { max-width: 170px; padding: 0; margin-bottom: 18px; justify-self: auto; order: 0; }
+.beliefs .belief .ill .f, .beliefs .belief .ill .spoke { fill: var(--paper); }
+.beliefs .belief .ill .spoke { stroke: var(--paper); }
+.beliefs .belief h3 { font-size: clamp(28px, 2.6vw, 38px); }
+.js .reveal.belief:not(.is-in) > .belief__art { translate: 0 30px; }
+.beliefs .belief:nth-child(2) { transition-delay: .1s; }
+.about__cta { margin-top: 32px; }
+@media (max-width: 860px) { .beliefs { grid-template-columns: minmax(0, 1fr); } }
+
+/* Oferta: tytuły kafelków podkreślone kolorem kontrastowym i rozciągane po najechaniu */
+.tile h3 { transition: font-variation-settings .45s cubic-bezier(.2,.8,.2,1); }
+.tile:hover h3, .tile:focus-visible h3 { font-variation-settings: "wdth" 78; }
+.tile h3 span { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.t-fog h3 span       { background: var(--ink); color: var(--paper); padding: .02em .22em; }
+.t-ink h3 span       { background: var(--red); color: var(--paper); padding: .02em .22em; }
+.t-solid-red h3 span { background: var(--paper); color: var(--ink); padding: .02em .22em; }
+.t-fog h3, .t-ink h3, .t-solid-red h3 { line-height: 1.12; margin-left: -.22em; }
+
+/* Manifest: słowa rozjaśniają się kolejno podczas przewijania */
+.manifest .w { color: #c9c9cc; transition: color .5s cubic-bezier(.2,.8,.2,1); }
+.manifest .w.on { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .manifest .w { color: var(--ink); } }
+
+/* „Jestem buntownikiem”: ciemny grafit, białe napisy */
+.section--graphite { --g: #1f1f22; --g2: #2a2a2e; --gl: #3a3a3f; background: var(--g); color: var(--paper); }
+.section--graphite .lead, .section--graphite .lead strong { color: var(--paper); }
+.section--graphite .lead { color: #d6d6d9; }
+.section--graphite .lead strong { color: var(--paper); }
+.section--graphite .beliefs .belief { background: var(--g2); color: var(--paper); }
+.section--graphite .list li { border-bottom-color: var(--gl); color: #d6d6d9; }
+.section--graphite .ill .k { stroke: var(--paper); }
+.section--graphite .ill .ink { fill: var(--paper); }
+.section--graphite .ill .f, .section--graphite .beliefs .belief .ill .f { fill: var(--g2); }
+.section--graphite .ill .spoke, .section--graphite .beliefs .belief .ill .spoke { stroke: var(--g2); }
+.section--graphite .about__intro .ill .f { fill: var(--g); }
+.section--graphite .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.section--graphite .btn:hover { background: var(--red); color: var(--paper); border-color: var(--red); }
+.section--graphite .btn--ghost { background: transparent; color: var(--paper); border-color: var(--paper); }
+.section--graphite .btn--ghost:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.section--graphite :focus-visible { outline-color: var(--paper); }
+
+/* Tytuł i megafon wyrównane do dołu tekstu po prawej */
+.about__intro { align-items: stretch; }
+.about__intro > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.about__intro .h-section { font-size: clamp(34px, 3.5vw, 54px); max-width: 11ch; margin: 0; }
+.about__intro svg { width: min(100%, 150px); height: auto; margin-top: auto; display: block; }
+@media (max-width: 860px) { .about__intro > div:first-child { display: block; } .about__intro svg { margin-top: 16px; } }
+
+/* Nagłówek: wielkie hasło na całą szerokość, zdjęcie niżej */
+.hero__head { margin: 0 0 clamp(28px, 3.4vw, 52px); font-weight: 900; font-variation-settings: "wdth" 62; text-transform: none; }
+.hero__h1 { display: block; font-size: clamp(54px, 10.4vw, 160px); line-height: .86; letter-spacing: -.012em; }
+.hero__h2 { display: block; margin-top: .22em; font-size: clamp(30px, 4.55vw, 70px); line-height: .98; }
+.hero__q { margin: 0 0 20px; font-size: clamp(30px, 2.9vw, 42px); }
+.hero__q span { margin-top: 0; }
+@media (max-width: 860px) { .hero__h1 { font-size: clamp(46px, 14vw, 96px); } .hero__h2 { font-size: clamp(26px, 7.4vw, 48px); } }
+
+/* Hasło pisane na żywo: litera po literze z czerwonym kursorem; „ryzykowali” drży na końcu */
+.typed .word { display: inline-block; white-space: nowrap; }
+.typed .ch { display: inline-block; }
+.hero__head .shake { display: inline-block; color: var(--red); }
+.js .typed.is-typing .ch { opacity: 0; }
+.js .typed.is-typing .ch.on { opacity: 1; }
+.typed .ch.cur { position: relative; }
+.typed .ch.cur::after {
+  content: ""; position: absolute; right: -.1em; top: .1em; bottom: .02em; width: .085em;
+  background: var(--red);
+  transform: skewX(-11deg);   /* pochylenie jak wykrzyknik w logo */
+}
+/* po napisaniu tekstu kreska mruga równo trzy razy i znika */
+.typed.is-done .ch.cur::after { animation: blink3 1.8s steps(1, end) forwards; }
+@keyframes blink3 {
+  0%, 33.33%, 66.66% { opacity: 1; }
+  16.66%, 50%, 83.33%, 100% { opacity: 0; }
+}
+.hero__head.is-done .shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97) 3; }
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px) rotate(-.5deg); }
+  20%, 80% { transform: translateX(3px); }
+  30%, 50%, 70% { transform: translateX(-5px) rotate(.8deg); }
+  40%, 60% { transform: translateX(5px); }
+}
+
+/* Opinie: białe tło, grafitowe karty */
+.section--quotes { background: var(--paper); color: var(--ink); }
+.section--quotes .quote { background: #1f1f22; }
+@media (hover: hover) and (min-width: 900px) {
+  .section--quotes .qcard:hover .quote, .section--quotes .quote:focus-within, .section--quotes .quote.is-open { background: #2a2a2e; box-shadow: 0 30px 60px -24px rgba(0,0,0,.45); }
+}
+
+/* Fotorelacje: czarne tło, białe napisy */
+.section--gallery .h-section { color: var(--paper); }
+.section--gallery .photos__head p, .section--gallery .muted { color: #c9c9cc; }
+.section--gallery .mosaic li { background: #1c1c1e; }
+
+/* Manifest: tytuł wyżej, bliżej menu */
+.page-hero--manifest { padding: clamp(28px, 3.5vw, 52px) 0 clamp(28px, 3vw, 44px); }
+.page-hero--manifest h1 { margin-bottom: 0; }
+
+/* Oferta (podstrona): skróty jako małe kafelki, jak na stronie głównej */
+.ctiles {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  list-style: none; margin: 40px 0 0; padding: 0;
+}
+.ctiles li { display: flex; }
+.ctiles .ctile { flex: 1; min-height: 168px; padding: 20px 22px; border-radius: 0; background: var(--tint); }
+.ctiles .ctile:hover { background: var(--tint); color: var(--fg); }
+.ctile .tile__body { display: flex; flex-direction: column; gap: 12px; max-width: none; }
+.ctile__h {
+  display: block; font-size: clamp(22px, 1.9vw, 28px); line-height: 1.1;
+  font-weight: 900; font-variation-settings: "wdth" 62;
+  transition: font-variation-settings .45s cubic-bezier(.2,.8,.2,1);
+}
+.ctile:hover .ctile__h, .ctile:focus-visible .ctile__h { font-variation-settings: "wdth" 78; }
+.ctile__h span { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ctile.t-fog .ctile__h span       { background: var(--ink); color: var(--paper); padding: .02em .22em; }
+.ctile.t-ink .ctile__h span       { background: var(--red); color: var(--paper); padding: .02em .22em; }
+.ctile.t-solid-red .ctile__h span { background: var(--paper); color: var(--ink); padding: .02em .22em; }
+.ctile.t-fog .ctile__h, .ctile.t-ink .ctile__h, .ctile.t-solid-red .ctile__h { margin-left: -.22em; }
+.ctile.t-fog { --tint: #e2e2e2; }
+.page-hero .ctile.t-fog { --tint: var(--paper); }
+.ctile .tile__more { font-size: 14px; align-self: flex-start; }
+.ctile .tile__more svg { width: 14px; height: 14px; }
+.ctile:hover .tile__more svg { transform: translateY(3px); }
+@media (max-width: 1000px) { .ctiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ctiles { grid-template-columns: minmax(0, 1fr); } .ctiles .ctile { min-height: 130px; } }
+.ctiles .ctile { display: flex; flex-direction: column; justify-content: flex-end; }
+.ctiles li:first-child { grid-column: span 2; }
+.ctiles li:first-child .ctile__h { font-size: clamp(28px, 2.6vw, 40px); }
+.ctile:hover .ctile__h, .ctile:focus-visible .ctile__h { font-variation-settings: "wdth" 72; }
+@media (max-width: 520px) { .ctiles li:first-child { grid-column: span 1; } }
+@media (max-width: 520px) {
+  .ctiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ctiles li:first-child { grid-column: span 2; }
+  .ctiles .ctile { min-height: 118px; padding: 14px 14px; }
+  .ctile__h { font-size: 19px; }
+  .ctiles li:first-child .ctile__h { font-size: 26px; }
+  .ctile .tile__more { font-size: 13px; }
+}
+
+/* Podstrony: tytuły wyżej, bliżej menu (jak w manifeście) */
+.page-hero { padding-top: clamp(28px, 3.5vw, 52px); }
+.page-hero--photo .about-hero__visual { margin-top: 0; }
+/* O mnie: tytuł u góry, pytania nadal kończą się na wysokości dołu zdjęcia */
+.about-hero { align-items: stretch; }
+.about-hero > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.about-hero > div:first-child h1 { margin-bottom: 0; }
+.about-hero__visual { align-self: end; }
+@media (max-width: 860px) { .about-hero > div:first-child { display: block; } .about-hero > div:first-child h1 { margin-bottom: 24px; } }
+/* O mnie: pytania tym samym krojem co tekst wstępu na podstronie Oferta */
+.qs { gap: 10px; }
+.qs p { font-size: clamp(19px, 1.6vw, 22px); font-weight: 400; line-height: 1.55; letter-spacing: 0; max-width: 46ch; }
+/* O mnie: pytania i zdjęcie wyżej */
+.about-hero { align-items: end; }
+.about-hero > div:first-child { display: block; padding-bottom: clamp(32px, 3.5vw, 52px); }
+.about-hero > div:first-child h1 { margin-bottom: 28px; }
+.about-hero__visual { max-width: 400px; margin: 0 0 clamp(32px, 3.5vw, 52px); }
+/* O mnie: pytania łamane ręcznie – szersza kolumna tekstu */
+.qs p { max-width: none; }
+@media (min-width: 861px) { .about-hero { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
+@media (min-width: 861px) {
+  .about-hero { align-items: stretch; }
+  .about-hero > div:first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+  .about-hero > div:first-child h1 { margin-bottom: 0; }
+  .about-hero__visual { align-self: end; }
+}
+/* O mnie: tytuł odrobinę niżej, zdjęcie odrobinę większe */
+@media (min-width: 861px) {
+  .about-hero > div:first-child h1 { margin-top: 40px; }
+  .about-hero__visual { max-width: 450px; }
+}
+@media (min-width: 861px) { .about-hero__visual { max-width: 490px; } }
+@media (min-width: 861px) { .about-hero__visual { width: calc(100% + 64px); max-width: 490px; justify-self: end; } }
+/* O mnie: zdjęcie dokładnie od góry tytułu do dołu tekstu */
+@media (min-width: 861px) {
+  .about-hero { position: relative; }
+  .about-hero > div:first-child { justify-content: flex-start; gap: 30px; padding-top: 16px; padding-bottom: clamp(32px, 3.5vw, 52px); }
+  .about-hero > div:first-child h1 { margin-top: 0; }
+  .about-hero__visual {
+    position: absolute; right: var(--pad); top: 16px; bottom: clamp(32px, 3.5vw, 52px);
+    height: auto; width: auto; max-width: none; aspect-ratio: 4 / 5; margin: 0;
+  }
+}
+@media (min-width: 861px) {
+  .about-hero__visual { height: calc(100% - 16px - clamp(32px, 3.5vw, 52px)); }
+}
